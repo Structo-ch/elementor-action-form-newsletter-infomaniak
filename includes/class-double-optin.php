@@ -33,8 +33,8 @@ class Plugin {
         add_action('init', [$this, 'register_confirmation_endpoint']);
         add_action('template_redirect', [$this, 'handle_verification']);
         
-        // Ajouter l'action after_submit pour les formulaires Elementor
-        add_action('elementor_pro/forms/after_submit', [$this, 'after_form_submit'], 10, 2);
+        // Ajouter le handler pour les formulaires Elementor après exécution des actions
+        add_action('elementor_pro/forms/new_record', [$this, 'after_form_submit'], 10, 2);
         
         // Charger les styles pour la page de confirmation
         add_action('wp_enqueue_scripts', [$this, 'enqueue_styles']);
@@ -85,9 +85,8 @@ class Plugin {
         }
 
         $template_path = plugin_dir_path(dirname(__FILE__)) . 'templates/confirmation-page.php';
-
         // Paramètres manquants
-        if (!isset($_GET['token'], $_GET['email'], $_GET['expires'])) {
+        if (!isset($_GET['data'], $_GET['sig'])) {
             $status = 'error';
             if (file_exists($template_path)) {
                 include $template_path;
@@ -101,9 +100,49 @@ class Plugin {
             );
         }
 
-        $token      = sanitize_text_field($_GET['token']);
-        $email      = sanitize_email($_GET['email']);
-        $expires_at = intval($_GET['expires']);
+        $data = sanitize_text_field(wp_unslash($_GET['data']));
+        $sig  = sanitize_text_field(wp_unslash($_GET['sig']));
+
+        // Vérifier la signature du payload
+        $secret_key = defined('AUTH_KEY') ? AUTH_KEY : wp_salt('auth');
+        $expected_sig = hash_hmac('sha256', $data, $secret_key);
+
+        if (!hash_equals($expected_sig, $sig)) {
+            $status = 'error';
+            if (file_exists($template_path)) {
+                include $template_path;
+                exit;
+            }
+
+            wp_die(
+                __('Le lien de vérification est invalide ou a expiré.', 'elementor-infomaniak-double-optin'),
+                __('Lien invalide', 'elementor-infomaniak-double-optin'),
+                ['response' => 403]
+            );
+        }
+
+        // Décoder le payload
+        $json = base64_decode(strtr($data, '-_', '+/'));
+        $payload = json_decode($json, true);
+
+        if (empty($payload) || !is_array($payload) || empty($payload['email'])) {
+            $status = 'error';
+            if (file_exists($template_path)) {
+                include $template_path;
+                exit;
+            }
+
+            wp_die(
+                __('Le lien de vérification est invalide ou a expiré.', 'elementor-infomaniak-double-optin'),
+                __('Lien invalide', 'elementor-infomaniak-double-optin'),
+                ['response' => 403]
+            );
+        }
+
+        $email      = sanitize_email($payload['email']);
+        $expires_at = !empty($payload['expires']) ? intval($payload['expires']) : 0;
+        $firstname  = !empty($payload['firstname']) ? sanitize_text_field($payload['firstname']) : '';
+        $lastname   = !empty($payload['lastname']) ? sanitize_text_field($payload['lastname']) : '';
 
         if (!is_email($email)) {
             $status = 'error';
@@ -134,26 +173,13 @@ class Plugin {
             );
         }
 
-        // Vérifier si le token est valide pour cet email et cette expiration
-        $expected_token = $this->generate_verification_token($email, $expires_at);
-
-        if (!hash_equals($expected_token, $token)) {
-            $status = 'error';
-            if (file_exists($template_path)) {
-                include $template_path;
-                exit;
-            }
-
-            wp_die(
-                __('Le lien de vérification est invalide ou a expiré.', 'elementor-infomaniak-double-optin'),
-                __('Lien invalide', 'elementor-infomaniak-double-optin'),
-                ['response' => 403]
-            );
-        }
-
         // Le token est valide, on peut ajouter l'email à Infomaniak
         $settings = $this->get_default_settings();
-        $fields   = ['email' => $email];
+        $fields   = [
+            'email'     => $email,
+            'firstname' => $firstname,
+            'lastname'  => $lastname,
+        ];
 
         // Récupérer les paramètres depuis les options si disponibles
         $saved_settings = get_option('infomaniak_doptin_settings', []);
@@ -285,6 +311,42 @@ class Plugin {
             $body = [
                 'email' => $email
             ];
+
+            // Ajouter les métadonnées si disponibles (firstname, lastname)
+            $metas = [];
+            if (isset($fields['firstname']) && $fields['firstname'] !== '') {
+                $metas['firstname'] = sanitize_text_field($fields['firstname']);
+            }
+
+            if (isset($fields['lastname']) && $fields['lastname'] !== '') {
+                $metas['lastname'] = sanitize_text_field($fields['lastname']);
+            }
+
+            if (!empty($metas)) {
+                $body['fields'] = $metas;
+            }
+            
+            // Ajouter les groupes si configurés
+            if (!empty($settings['infomaniak_groups'])) {
+                $groups_raw = explode(',', $settings['infomaniak_groups']);
+                $groups = [];
+                foreach ($groups_raw as $group_value) {
+                    $group_value = trim($group_value);
+                    if ($group_value === '') {
+                        continue;
+                    }
+                    // Convertir les valeurs numériques en entiers, laisser les autres en chaîne (nom de groupe)
+                    if (ctype_digit($group_value)) {
+                        $groups[] = (int) $group_value;
+                    } else {
+                        $groups[] = $group_value;
+                    }
+                }
+
+                if (!empty($groups)) {
+                    $body['groups'] = $groups;
+                }
+            }
             
             // Debug final du body
             error_log('Infomaniak Debug - Body: ' . json_encode($body));
@@ -481,24 +543,58 @@ class Plugin {
             if (!is_email($email)) {
                 return;
             }
-            
+
+            // Récupérer les paramètres depuis les options si disponibles (mapping et contenu d'email)
+            $saved_settings = get_option('infomaniak_doptin_settings', []);
+
+            // Récupérer le prénom et le nom à partir du mappage global si disponible
+            $firstname = '';
+            $lastname  = '';
+
+            if (!empty($saved_settings['infomaniak_firstname_field'])) {
+                $fname_id = $saved_settings['infomaniak_firstname_field'];
+                if (!empty($fields[$fname_id])) {
+                    $value = (is_array($fields[$fname_id]) && isset($fields[$fname_id]['value']))
+                        ? $fields[$fname_id]['value']
+                        : $fields[$fname_id];
+                    $firstname = sanitize_text_field($value);
+                }
+            }
+
+            if (!empty($saved_settings['infomaniak_lastname_field'])) {
+                $lname_id = $saved_settings['infomaniak_lastname_field'];
+                if (!empty($fields[$lname_id])) {
+                    $value = (is_array($fields[$lname_id]) && isset($fields[$lname_id]['value']))
+                        ? $fields[$lname_id]['value']
+                        : $fields[$lname_id];
+                    $lastname = sanitize_text_field($value);
+                }
+            }
+
             // Définir la durée de validité du lien (24 heures)
             $expiration_hours = 24;
             $expires_at       = time() + (HOUR_IN_SECONDS * $expiration_hours);
 
-            // Générer un token de vérification basé sur l'email et l'expiration
-            $token = $this->generate_verification_token($email, $expires_at);
+            // Construire le payload stateless contenant les informations nécessaires
+            $payload = [
+                'email'     => $email,
+                'firstname' => $firstname,
+                'lastname'  => $lastname,
+                'expires'   => $expires_at,
+            ];
+
+            // Signer le payload
+            $secret_key = defined('AUTH_KEY') ? AUTH_KEY : wp_salt('auth');
+            $json       = wp_json_encode($payload);
+            $data       = rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+            $sig        = hash_hmac('sha256', $data, $secret_key);
 
             // Générer l'URL de vérification
             $verification_url = add_query_arg([
-                'email'   => urlencode($email),
-                'token'   => $token,
-                'expires' => $expires_at
+                'data' => $data,
+                'sig'  => $sig,
             ], home_url('/verify-newsletter/'));
-            
-            // Récupérer les paramètres depuis les options si disponibles
-            $saved_settings = get_option('infomaniak_doptin_settings', []);
-            
+
             // Envoyer l'email de vérification
             $email_sent = $this->send_verification_email($email, $verification_url, $saved_settings);
             

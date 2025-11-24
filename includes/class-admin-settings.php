@@ -201,7 +201,13 @@ class Admin_Settings {
         }
         
         if (isset($input['email_content'])) {
-            $sanitized['email_content'] = wp_kses_post($input['email_content']);
+            // Autoriser explicitement la balise <style> en plus des balises HTML standard
+            $allowed_tags = wp_kses_allowed_html('post');
+            $allowed_tags['style'] = [
+                'type'  => true,
+                'media' => true,
+            ];
+            $sanitized['email_content'] = wp_kses($input['email_content'], $allowed_tags);
         }
         
         return $sanitized;
