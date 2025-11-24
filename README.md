@@ -1,78 +1,80 @@
-# Elementor - Intégration Infomaniak Newsletter
+# Elementor Infomaniak Double Opt-in
+
+Ce plugin ajoute une fonctionnalité de double opt-in pour les inscriptions à la newsletter Infomaniak via les formulaires Elementor.
 
 ## Description
 
-Ce plugin ajoute une action personnalisée pour le module de formulaire d'Elementor Pro, permettant d'inscrire automatiquement les utilisateurs à une liste de diffusion Infomaniak via leur API.
+Le plugin "Elementor Infomaniak Double Opt-in" permet d'ajouter une étape de confirmation par email lors de l'inscription à une newsletter Infomaniak via les formulaires Elementor. Cette méthode, appelée double opt-in, garantit que l'adresse email appartient bien à la personne qui s'inscrit, ce qui améliore la qualité de votre liste d'abonnés et respecte les bonnes pratiques en matière de RGPD.
 
 ## Fonctionnalités
 
-- Inscription automatique des utilisateurs à une liste Infomaniak.
-- Intégration directe avec Elementor Pro.
-- Configuration des paramètres API depuis l'interface Elementor.
-- Validation et gestion des erreurs.
+- Ajoute une action de formulaire Elementor dédiée à la double opt-in pour Infomaniak
+- Stocke temporairement les inscriptions en attente de confirmation
+- Génère un lien de confirmation unique avec une durée de validité paramétrable
+- Personnalisation complète de l'email de confirmation avec éditeur WYSIWYG
+- Personnalisation de l'expéditeur des emails (nom et adresse email)
+- Support des champs personnalisés pour Infomaniak via un système de mapping
+- Nettoyage automatique des inscriptions expirées
+- Compatible avec les tags dynamiques d'Elementor
 
 ## Prérequis
 
-- WordPress 5.8 ou supérieur.
-- Elementor Pro installé et activé.
-- Un compte Infomaniak avec accès à l'API newsletter.
+- WordPress 5.0 ou supérieur
+- Elementor Pro
+- Plugin "Elementor Action Form Newsletter Infomaniak" (optionnel mais recommandé)
 
 ## Installation
 
-1. **Installation manuelle** :
-   - Téléchargez les fichiers du plugin.
-   - Uploadez-les dans le répertoire `wp-content/plugins/` de votre site WordPress.
-   - Activez le plugin depuis le menu "Extensions" de WordPress.
+1. Téléchargez le plugin et décompressez-le
+2. Uploadez le dossier `elementor-infomaniak-double-optin` dans le répertoire `/wp-content/plugins/` de votre site WordPress
+3. Activez le plugin via le menu 'Extensions' dans WordPress
 
-2. **Installation via WordPress** :
-   - Rendez-vous dans le menu "Extensions" > "Ajouter".
-   - Cliquez sur "Téléverser une extension".
-   - Importez le fichier `.zip` du plugin.
-   - Activez-le après l'installation.
+## Utilisation
 
-## Configuration
+1. Créez un formulaire Elementor avec au moins un champ email
+2. Dans les actions après soumission, ajoutez l'action "Newsletter Infomaniak (Double Opt-in)"
+3. Configurez les paramètres Infomaniak (ID du domaine, token API, etc.)
+4. Personnalisez les options de double opt-in selon vos besoins
+5. Publiez votre formulaire
 
-1. **Création d'une clé API Infomaniak** :
-   - Connectez-vous à votre compte Infomaniak.
-   - Accédez à la section "API & Documentation".
-   - Générez une clé API et notez vos identifiants.
+### Configuration
 
-2. **Ajout de l'action Infomaniak dans Elementor** :
-   - Créez ou modifiez un formulaire avec Elementor Pro.
-   - Dans l'onglet "Actions après envoi", ajoutez "Newsletter Infomaniak".
-   - Renseignez les paramètres suivants :
-     - **URL de l'API Infomaniak**
-     - **Clé API** et **Clé secrète**
-     - **ID de la liste Infomaniak**
-     - **Champ Email du formulaire**
+Dans les paramètres de l'action de formulaire, vous pouvez configurer :
 
-## Fonctionnement
+#### Configuration API
+- **ID du Domaine** : L'identifiant de votre domaine Infomaniak
+- **Token API** : Votre token d'API Infomaniak (supporte les tags dynamiques)
 
-1. Lorsqu'un utilisateur soumet le formulaire Elementor, le plugin vérifie les paramètres et envoie une requête à l'API Infomaniak.
-2. En cas de succès, l'utilisateur est ajouté à la liste de diffusion.
-3. En cas d'erreur, un message est enregistré dans les logs WordPress.
+#### Mapping des champs
+- **Champ Email** : L'ID du champ email de votre formulaire
+- **Champ Prénom** et **Champ Nom** : Les ID des champs correspondants (optionnels)
 
-## Debug & Logs
+#### Champs personnalisés
+- Possibilité d'ajouter des mappings entre les champs de votre formulaire et des champs personnalisés dans Infomaniak
 
-- Les erreurs API sont enregistrées dans le fichier `error_log` de WordPress.
-- Vous pouvez activer le mode debug de WordPress en ajoutant dans `wp-config.php` :
-  ```php
-  define('WP_DEBUG', true);
-  define('WP_DEBUG_LOG', true);
-  ```
-- Les logs seront disponibles dans `wp-content/debug.log`.
+#### Groupes
+- **Groupes** : Les groupes auxquels ajouter l'abonné (séparés par une virgule, supporte les tags dynamiques)
 
-## Améliorations futures
+#### Configuration du token
+- **Expiration du lien** : Durée de validité du lien de confirmation (en heures)
 
-- Support du double opt-in.
-- Gestion des champs personnalisés.
-- Compatibilité avec d'autres systèmes d'emailing.
+#### Configuration de l'email
+- **Nom de l'expéditeur** : Le nom qui apparaîtra comme expéditeur de l'email (par défaut : nom du site)
+- **Email de l'expéditeur** : L'adresse email de l'expéditeur (par défaut : email admin du site)
+- **Sujet de l'email** : Le sujet de l'email de confirmation (supporte les tags dynamiques)
+- **Message de l'email** : Le contenu de l'email avec éditeur WYSIWYG (utilisez `[confirmation_url]` pour insérer le lien de confirmation)
+
+#### Messages
+- **Message de succès** : Message affiché après soumission du formulaire
+
+## Sécurité
+
+Le plugin utilise des tokens uniques et sécurisés pour les liens de confirmation, et les données sont stockées de manière sécurisée dans la base de données WordPress.
+
+## Support
+
+Pour toute question ou assistance, veuillez contacter le support.
 
 ## Licence
 
-Ce plugin est open-source et distribué sous la licence MIT.
-
-## Contact
-
-Si vous avez des questions ou suggestions, n'hésitez pas à ouvrir une issue sur GitHub ou à nous contacter directement.
-
+Ce plugin est distribué sous licence GPL v2 ou ultérieure.

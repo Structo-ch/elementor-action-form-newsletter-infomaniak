@@ -1,0 +1,123 @@
+/**
+ * Styles pour la page de confirmation d'inscription newsletter
+ */
+
+.infomaniak-confirmation-page {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    padding: 80px 20px;
+    text-align: center;
+    background-color: #f7f7f7;
+    min-height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.infomaniak-confirmation-page .container {
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.confirmation-box {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 40px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.confirmation-box h1 {
+    margin-bottom: 30px;
+    font-size: 32px;
+    font-weight: 600;
+    color: #333;
+}
+
+.confirmation-box .message {
+    font-size: 18px;
+    color: #555;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.confirmation-box.success {
+    border-top: 5px solid #4CAF50;
+}
+
+.confirmation-box.error {
+    border-top: 5px solid #F44336;
+}
+
+.confirmation-box.expired {
+    border-top: 5px solid #FF9800;
+}
+
+.success-icon svg,
+.error-icon svg,
+.expired-icon svg {
+    margin: 20px 0;
+    width: 80px;
+    height: 80px;
+}
+
+.success-icon svg {
+    color: #4CAF50;
+}
+
+.error-icon svg {
+    color: #F44336;
+}
+
+.expired-icon svg {
+    color: #FF9800;
+}
+
+.back-link {
+    margin-top: 30px;
+}
+
+.back-link a {
+    display: inline-block;
+    color: #fff;
+    background-color: #2196F3;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+}
+
+.back-link a:hover {
+    background-color: #0b7dda;
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.confirmation-box {
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .infomaniak-confirmation-page {
+        padding: 40px 15px;
+    }
+    
+    .confirmation-box {
+        padding: 30px 20px;
+    }
+    
+    .confirmation-box h1 {
+        font-size: 24px;
+    }
+    
+    .confirmation-box .message {
+        font-size: 16px;
+    }
+}
