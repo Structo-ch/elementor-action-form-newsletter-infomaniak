@@ -547,6 +547,25 @@ class Plugin {
             // Récupérer les paramètres depuis les options si disponibles (mapping et contenu d'email)
             $saved_settings = get_option('infomaniak_doptin_settings', []);
 
+            // Vérifier le champ validator si configuré (permet de conditionner l'inscription à une checkbox)
+            if (!empty($saved_settings['infomaniak_validator_field'])) {
+                $validator_field_id = $saved_settings['infomaniak_validator_field'];
+                $validator_value = '';
+                
+                // Chercher la valeur du champ validator
+                if (!empty($fields[$validator_field_id])) {
+                    $value = (is_array($fields[$validator_field_id]) && isset($fields[$validator_field_id]['value']))
+                        ? $fields[$validator_field_id]['value']
+                        : $fields[$validator_field_id];
+                    $validator_value = trim($value);
+                }
+                
+                // Si le champ validator est vide, ne pas procéder à l'inscription
+                if (empty($validator_value)) {
+                    return;
+                }
+            }
+
             // Récupérer le prénom et le nom à partir du mappage global si disponible
             $firstname = '';
             $lastname  = '';
@@ -628,8 +647,8 @@ class Plugin {
                 $subject = $settings['infomaniak_double_optin_email_subject'];
             } else {
                 $global_settings = get_option('infomaniak_doptin_settings', []);
-                if (!empty($global_settings['confirmation_email_subject'])) {
-                    $subject = $global_settings['confirmation_email_subject'];
+                if (!empty($global_settings['email_subject'])) {
+                    $subject = $global_settings['email_subject'];
                 } else {
                     $subject = __('Confirmez votre inscription à notre newsletter', 'elementor-infomaniak-double-optin');
                 }

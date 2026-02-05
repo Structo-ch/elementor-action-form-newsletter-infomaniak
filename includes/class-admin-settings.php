@@ -188,6 +188,10 @@ class Admin_Settings {
             $sanitized['infomaniak_lastname_field'] = sanitize_text_field($input['infomaniak_lastname_field']);
         }
         
+        if (isset($input['infomaniak_validator_field'])) {
+            $sanitized['infomaniak_validator_field'] = sanitize_text_field($input['infomaniak_validator_field']);
+        }
+        
         if (isset($input['sender_name'])) {
             $sanitized['sender_name'] = sanitize_text_field($input['sender_name']);
         }
@@ -337,6 +341,14 @@ class Admin_Settings {
         echo '<div class="mapping-field">';
         echo '<label for="infomaniak_lastname_field">' . esc_html__('Champ Nom:', 'elementor-infomaniak-double-optin') . '</label>';
         echo '<input type="text" id="infomaniak_lastname_field" name="infomaniak_doptin_settings[infomaniak_lastname_field]" value="' . esc_attr($lastname_field) . '" class="regular-text" />';
+        echo '</div>';
+        
+        // Champ Validator (optionnel - pour conditionner l'inscription)
+        $validator_field = isset($options['infomaniak_validator_field']) ? $options['infomaniak_validator_field'] : '';
+        echo '<div class="mapping-field" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">';
+        echo '<label for="infomaniak_validator_field">' . esc_html__('Champ Validator:', 'elementor-infomaniak-double-optin') . '</label>';
+        echo '<input type="text" id="infomaniak_validator_field" name="infomaniak_doptin_settings[infomaniak_validator_field]" value="' . esc_attr($validator_field) . '" class="regular-text" />';
+        echo '<p class="description" style="margin-left: 120px;">' . esc_html__('Optionnel: ID du champ (checkbox) qui doit être coché pour activer l\'inscription. Si vide, l\'inscription se fait toujours.', 'elementor-infomaniak-double-optin') . '</p>';
         echo '</div>';
         
         echo '</div>';

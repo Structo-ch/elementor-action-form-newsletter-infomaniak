@@ -22,28 +22,38 @@ elseif (defined('ICL_LANGUAGE_CODE')) {
     $current_lang = constant('ICL_LANGUAGE_CODE');
 }
 
-$is_german = strpos($current_lang, 'de') === 0;
+// $is_german = strpos($current_lang, 'de') === 0;
+// $is_french = strpos($current_lang, 'fr') === 0;
 
 // Messages selon la langue
-if ($is_german) {
-    // Allemand
-    $success_title = 'Anmeldung bestätigt';
-    $success_message = 'Vielen Dank! Ihre Anmeldung zum Newsletter wurde erfolgreich bestätigt.';
-    $error_title = 'Ungültiger Link';
-    $error_message = 'Der Bestätigungslink ist ungültig oder wurde bereits verwendet.';
-    $expired_title = 'Abgelaufener Link';
-    $expired_message = 'Der Bestätigungslink ist abgelaufen. Bitte melden Sie sich erneut an.';
-    $return_home = 'Zurück zur Startseite';
-} else {
-    // Français (par défaut)
-    $success_title = 'Inscription confirmée';
-    $success_message = 'Merci ! Votre inscription à notre newsletter a été confirmée avec succès.';
-    $error_title = 'Lien invalide';
-    $error_message = 'Le lien de confirmation est invalide ou a déjà été utilisé.';
-    $expired_title = 'Lien expiré';
-    $expired_message = 'Le lien de confirmation a expiré. Veuillez vous inscrire à nouveau.';
-    $return_home = 'Retourner à l\'accueil';
-}
+// if ($is_german) {
+//     // Allemand
+//     $success_title = 'Anmeldung bestätigt';
+//     $success_message = 'Vielen Dank! Ihre Anmeldung zum Newsletter wurde erfolgreich bestätigt.';
+//     $error_title = 'Ungültiger Link';
+//     $error_message = 'Der Bestätigungslink ist ungültig oder wurde bereits verwendet.';
+//     $expired_title = 'Abgelaufener Link';
+//     $expired_message = 'Der Bestätigungslink ist abgelaufen. Bitte melden Sie sich erneut an.';
+//     $return_home = 'Zurück zur Startseite';
+// } elseif ($is_french) {
+//     // Français
+//     $success_title = 'Inscription confirmée';
+//     $success_message = 'Merci ! Votre inscription à notre newsletter a été confirmée avec succès.';
+//     $error_title = 'Lien invalide';
+//     $error_message = 'Le lien de confirmation est invalide ou a déjà été utilisé.';
+//     $expired_title = 'Lien expiré';
+//     $expired_message = 'Le lien de confirmation a expiré. Veuillez vous inscrire à nouveau.';
+//     $return_home = 'Retourner à l\'accueil';
+// } else {
+    // English (fallback)
+    $success_title = 'Subscription Confirmed';
+    $success_message = 'Thank you! Your newsletter subscription has been successfully confirmed.';
+    $error_title = 'Invalid Link';
+    $error_message = 'The confirmation link is invalid or has already been used.';
+    $expired_title = 'Expired Link';
+    $expired_message = 'The confirmation link has expired. Please subscribe again.';
+    $return_home = 'Return to Homepage';
+// }
 
 // Variables par défaut pour les messages
 // Utiliser les valeurs status/title/message transmises par le controleur s'ils sont définis
